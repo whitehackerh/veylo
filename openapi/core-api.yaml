@@ -167,6 +167,42 @@ paths:
           $ref: '#/components/responses/ErrorNotFound'
         "500":
           $ref: "#/components/responses/ErrorInternalServer"
+  /images:
+    post:
+      operationId: postImage
+      summary: Upload an image
+      tags:
+        - Images
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/PostImageRequest"
+      responses:
+        '201':
+          description: Image uploaded successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ApiResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Image"
+                      error:
+                        type: "null"
+        '400':
+          description: Invalid request
+        '401':
+          description: Unauthorized
+        '415':
+          description: Unsupported image format
+        '500':
+          description: Internal server error
 components:
   securitySchemes:
     bearerAuth:
@@ -232,32 +268,36 @@ components:
             form: banner
     PatchChannelRequest:
       type: object
-      required:
-        - name
-        - handle
-        - description
-        - delete_icon
-        - delete_banner
       properties:
         name:
           type: string
         handle:
           type: string
         description:
-          anyOf:
-            - type: string
-            - type: "null"
-          x-go-type: "*string"
+          type:
+            - string
+            - "null"
         icon:
-          type: string
-          format: binary
-        delete_icon:
-          type: boolean
+          type:
+            - string
+            - "null"
+          format: uuid
         banner:
+          type:
+            - string
+            - "null"
+          format: uuid
+    PostImageRequest:
+      type: object
+      required:
+        - file
+      properties:
+        file:
           type: string
           format: binary
-        delete_banner:
-          type: boolean
+          x-go-type: multipart.FileHeader
+          x-oapi-codegen-extra-tags:
+            form: icon
     User:
       type: object
       required:
@@ -317,6 +357,15 @@ components:
         updated_at:
           type: string
           format: date-time
+    Image:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Temporary image upload ID
     ApiError:
       type: object
       required:

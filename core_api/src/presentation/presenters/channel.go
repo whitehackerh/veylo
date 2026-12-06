@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/oapi-codegen/nullable"
 	openapi_types "github.com/oapi-codegen/runtime/types"
 
 	"github.com/whitehackerh/veylo/api_server/src/generated/openapi"
@@ -32,11 +33,11 @@ func NewChannelPresenter(mediaBaseUrl string) *ChannelPresenter {
 
 func (p *ChannelPresenter) ToResponse(channel Channel) openapi.Channel {
 	return openapi.Channel{
-		BannerUrl:   p.toMediaUrl(channel.BannerPath),
+		BannerUrl:   nullable.NewNullableWithValue(p.toMediaUrl(channel.BannerPath)),
 		CreatedAt:   channel.CreatedAt.UTC().Truncate(time.Second),
-		Description: channel.Description,
+		Description: nullable.NewNullableWithValue(channel.Description),
 		Handle:      channel.Handle,
-		IconUrl:     p.toMediaUrl(channel.IconPath),
+		IconUrl:     nullable.NewNullableWithValue(p.toMediaUrl(channel.IconPath)),
 		Id:          openapi_types.UUID(channel.Id),
 		Name:        channel.Name,
 		UpdatedAt:   channel.UpdatedAt.UTC().Truncate(time.Second),

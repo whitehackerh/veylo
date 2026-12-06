@@ -3,6 +3,8 @@ package presenters
 import (
 	"time"
 
+	"github.com/oapi-codegen/nullable"
+
 	"github.com/whitehackerh/veylo/api_server/src/generated/openapi"
 )
 
@@ -17,7 +19,7 @@ func (p *ResponsePresenter) ToApiResponse(path string, data any, apiError *opena
 		TimeStamp: time.Now().UTC(),
 		Path:      path,
 		Data:      data,
-		Error:     apiError,
+		Error:     nullable.NewNullableWithValue(apiError),
 	}
 }
 
