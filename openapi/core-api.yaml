@@ -124,6 +124,85 @@ paths:
           $ref: "#/components/responses/ErrorUnauthorized"
         "500":
           $ref: "#/components/responses/ErrorInternalServer"
+  /channels/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Channel ID
+        schema:
+          type: string
+          format: uuid
+    patch:
+      tags:
+        - Channel
+      operationId: updateChannel
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/PatchChannelRequest"
+      responses:
+        "201":
+          description: Channel updated successfully.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ApiResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Channel"
+                      error:
+                        type: "null"
+        "400":
+          $ref: "#/components/responses/ErrorBadRequest"
+        "401":
+          $ref: "#/components/responses/ErrorUnauthorized"
+        '404':
+          $ref: '#/components/responses/ErrorNotFound'
+        "500":
+          $ref: "#/components/responses/ErrorInternalServer"
+  /images:
+    post:
+      operationId: postImage
+      summary: Upload an image
+      tags:
+        - Images
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/PostImageRequest"
+      responses:
+        '201':
+          description: Image uploaded successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ApiResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Image"
+                      error:
+                        type: "null"
+        '400':
+          description: Invalid request
+        '401':
+          description: Unauthorized
+        '415':
+          description: Unsupported image format
+        '500':
+          description: Internal server error
 components:
   securitySchemes:
     bearerAuth:
@@ -162,23 +241,63 @@ components:
       required:
         - name
         - handle
-        - description
+      properties:
+        name:
+          type: string
+          x-oapi-codegen-extra-tags:
+            form: name
+        handle:
+          type: string
+          x-oapi-codegen-extra-tags:
+            form: handle
+        description:
+          type: string
+          x-oapi-codegen-extra-tags:
+            form: description
+        icon:
+          type: string
+          format: binary
+          x-go-type: multipart.FileHeader
+          x-oapi-codegen-extra-tags:
+            form: icon
+        banner:
+          type: string
+          format: binary
+          x-go-type: multipart.FileHeader
+          x-oapi-codegen-extra-tags:
+            form: banner
+    PatchChannelRequest:
+      type: object
       properties:
         name:
           type: string
         handle:
           type: string
         description:
-          anyOf:
-            - type: string
-            - type: "null"
-          x-go-type: "*string"
+          type:
+            - string
+            - "null"
         icon:
-          type: string
-          format: binary
+          type:
+            - string
+            - "null"
+          format: uuid
         banner:
+          type:
+            - string
+            - "null"
+          format: uuid
+    PostImageRequest:
+      type: object
+      required:
+        - file
+      properties:
+        file:
           type: string
           format: binary
+          x-go-type: multipart.FileHeader
+          x-oapi-codegen-extra-tags:
+            form: icon
     User:
       type: object
       required:
@@ -238,6 +357,15 @@ components:
         updated_at:
           type: string
           format: date-time
+    Image:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Temporary image upload ID
     ApiError:
       type: object
       required:
